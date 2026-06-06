@@ -1,0 +1,36 @@
+.sidebar {
+  width: 260px;
+  background-color: var(--bg-primary);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  padding-top: 64px; /* Align with top header height */
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+  gap: 4px;
+}
+
+.navItem {
+  padding: 12px 24px;
+  font-size: 15px;
+  color: var(--text-primary);
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+.navItem:hover {
+  background-color: var(--bg-tertiary);
+}
+
+.active {
+  background-color: rgba(22, 163, 74, 0.15); /* Green tint */
+  border: 1px solid var(--accent-green);
+  border-left: none;
+  border-right: none;
+  font-weight: 500;
+}
