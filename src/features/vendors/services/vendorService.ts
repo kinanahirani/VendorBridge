@@ -1,5 +1,5 @@
 import { collection, addDoc, getDocs, doc, updateDoc, query, orderBy } from 'firebase/firestore';
-import { db } from '../firebase';
+import { db } from '../../../firebase';
 
 export type VendorStatus = 'Active' | 'Pending' | 'Blocked';
 
@@ -9,6 +9,7 @@ export interface Vendor {
   category: string;
   gstNumber: string;
   contactNumber: string;
+  contactEmail?: string;
   status: VendorStatus;
   createdAt: string;
 }

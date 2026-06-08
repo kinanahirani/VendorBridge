@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
-import { auth, db } from '../firebase';
+import { auth, db } from '../../../firebase';
 
-export type UserRole = 'Admin' | 'Manager' | 'Procurement Officer' | 'Vendor';
+export type UserRole = 'Admin' | 'Manager' | 'Procurement Officer' | 'Vendor' | 'Finance';
 
 interface AppUser {
   uid: string;

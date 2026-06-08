@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './Vendors.module.css';
 import AddVendorModal from '../components/AddVendorModal';
 import ViewVendorModal from '../components/ViewVendorModal';

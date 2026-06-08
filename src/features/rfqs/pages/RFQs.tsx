@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './RFQs.module.css';
 import { createRFQ, getRFQs, type RFQ, type LineItem } from '../services/rfqService';
-import { getVendors, type Vendor } from '../services/vendorService';
-import { useAuth } from '../contexts/AuthContext';
+import { getVendors, type Vendor } from '../../vendors/services/vendorService';
+import { useAuth } from '../../auth/contexts/AuthContext';
 
 const RFQs = () => {
   const { user } = useAuth();

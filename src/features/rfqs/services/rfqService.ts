@@ -1,5 +1,5 @@
-import { collection, addDoc, getDocs, doc, updateDoc, query, orderBy, where, getDoc } from 'firebase/firestore';
-import { db } from '../firebase';
+import { collection, addDoc, getDocs, doc, updateDoc, query, orderBy, where } from 'firebase/firestore';
+import { db } from '../../../firebase';
 
 export type RFQStatus = 'Draft' | 'Published' | 'Closed' | 'Awarded';
 
@@ -70,12 +70,16 @@ export const getRFQs = async (): Promise<RFQ[]> => {
 };
 
 export const getRFQsForVendor = async (vendorId: string): Promise<RFQ[]> => {
-  const q = query(rfqsCollection, where('assignedVendors', 'array-contains', vendorId), where('status', '==', 'Published'), orderBy('createdAt', 'desc'));
+  const q = query(rfqsCollection, where('assignedVendors', 'array-contains', vendorId));
   const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({
+  const rfqs = snapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   })) as RFQ[];
+  
+  return rfqs
+    .filter(rfq => rfq.status === 'Published')
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };
 
 // --- Quotation Methods ---
@@ -92,6 +96,14 @@ export const submitQuotation = async (quotationData: Omit<Quotation, 'id' | 'sub
 export const getQuotationsForRFQ = async (rfqId: string): Promise<Quotation[]> => {
   const q = query(quotationsCollection, where('rfqId', '==', rfqId));
   const snapshot = await getDocs(q);
+  return snapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  })) as Quotation[];
+};
+
+export const getAllQuotations = async (): Promise<Quotation[]> => {
+  const snapshot = await getDocs(quotationsCollection);
   return snapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()

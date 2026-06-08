@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './Quotations.module.css';
-import { useAuth } from '../contexts/AuthContext';
-import { getRFQs, getRFQsForVendor, getQuotationsForRFQ, submitQuotation, type RFQ, type Quotation, type QuotationLineItem } from '../services/rfqService';
-import { getVendors, type Vendor } from '../services/vendorService';
+import { useAuth } from '../../auth/contexts/AuthContext';
+import { getRFQs, getRFQsForVendor, getQuotationsForRFQ, submitQuotation, updateQuotationStatus, type RFQ, type Quotation, type QuotationLineItem } from '../services/rfqService';
+import { getVendors, type Vendor } from '../../vendors/services/vendorService';
 
 const Quotations = () => {
   const { user } = useAuth();
@@ -105,6 +105,24 @@ const Quotations = () => {
     } catch (err) {
       console.error(err);
       alert('Failed to submit quotation');
+    }
+  };
+
+  const handleApproveQuote = async (quotationId: string) => {
+    if (!window.confirm('Are you sure you want to select and approve this quotation?')) return;
+    try {
+      await updateQuotationStatus(quotationId, 'Selected');
+      alert('Quotation Selected successfully! It will now appear in Approvals.');
+      // Refresh quotations
+      if (selectedRfq) {
+        setLoading(true);
+        const quotes = await getQuotationsForRFQ(selectedRfq.id);
+        setRfqQuotations(quotes);
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Failed to approve quotation.');
     }
   };
 
@@ -306,13 +324,21 @@ const Quotations = () => {
               </tr>
               <tr>
                 <td>Action</td>
-                {rfqQuotations.map(q => (
-                  <td key={q.id} className={q.grandTotal === lowestTotal ? styles.lowestCell : ''}>
-                    <button className={q.grandTotal === lowestTotal ? styles.selectApproveButton : styles.selectButton}>
-                      {q.grandTotal === lowestTotal ? 'Select & Approve' : 'Select'}
-                    </button>
-                  </td>
-                ))}
+                {rfqQuotations.map(q => {
+                  const isSelectedOrAwarded = q.status === 'Selected' || q.status === 'Awarded';
+                  const isAwarded = q.status === 'Awarded';
+                  return (
+                    <td key={q.id} className={q.grandTotal === lowestTotal ? styles.lowestCell : ''}>
+                      <button 
+                        className={q.grandTotal === lowestTotal ? styles.selectApproveButton : styles.selectButton}
+                        onClick={() => handleApproveQuote(q.id)}
+                        disabled={isSelectedOrAwarded}
+                      >
+                        {isAwarded ? 'PO Generated' : (q.status === 'Selected' ? 'Pending Final Approval' : (q.grandTotal === lowestTotal ? 'Select & Approve' : 'Select'))}
+                      </button>
+                    </td>
+                  );
+                })}
               </tr>
             </tbody>
           </table>
